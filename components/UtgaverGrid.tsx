@@ -41,7 +41,7 @@ export default async function UtgaverGrid({ className, limit }: Props) {
                     return (
                         <Link
                             key={item._id}
-                            href={`/pdf/${item.slug}`}
+                            href={`/utgaver/${item.slug}`}
                             className="group block"
                         >
                             <div className="relative aspect-[3/4] overflow-hidden ">

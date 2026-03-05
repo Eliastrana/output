@@ -8,6 +8,8 @@ export default defineType({
   icon: CogIcon,
   fields: [
     defineField({ name: 'copyright', type: 'string', initialValue: '© Sneii' }),
+    defineField({ name: 'facebookUrl', title: 'Facebook URL', type: 'url' }),
+    defineField({ name: 'instagramUrl', title: 'Instagram URL', type: 'url' }),
     defineField({
       name: 'links',
       title: 'Links',

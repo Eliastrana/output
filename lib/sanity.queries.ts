@@ -6,4 +6,4 @@ export const REDAKSJONEN_QUERY = groq`*[_type=='redaksjonenPage'][0]{title,medle
 export const VEDTEKTER_QUERY = groq`*[_type=='vedtekterPage'][0]{title,lastUpdated,body}`
 export const INTERN_QUERY = groq`*[_type=='internPage'][0]{title,body,image,ctaTitle,ctaUrl}`
 export const PROJECTS_QUERY = groq`*[_type=='project']|order(_createdAt desc){_id,title,description,slug}`
-export const FOOTER_QUERY = groq`*[_type=='footer'][0]{copyright,links}`
+export const FOOTER_QUERY = groq`*[_type=='footer'][0]{copyright,facebookUrl,instagramUrl,links}`

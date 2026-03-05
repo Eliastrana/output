@@ -25,7 +25,7 @@ export default async function NewestUtgaveHero() {
         ? urlFor(heroImage).width(2000).height(1000).fit("crop").url()
         : null;
 
-    const href = `/pdf/${utgave.slug}`;
+    const href = `/utgaver/${utgave.slug}`;
 
     return (
         <section className="space-y-4">

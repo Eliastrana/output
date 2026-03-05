@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+const PDF_OPTIONS = { wasmUrl: "/wasm/" };
 
 type Props = {
     pdfUrl: string;
@@ -24,6 +25,7 @@ export default function PdfScrollViewer({ pdfUrl, title, subtitle }: Props) {
     const [numPages, setNumPages] = useState<number>(0);
     const [pageWidth, setPageWidth] = useState<number>(360);
     const [dpr, setDpr] = useState<number>(1.5);
+    const [docError, setDocError] = useState(false);
 
     const safePdfUrl = useMemo(() => pdfUrl, [pdfUrl]);
 
@@ -83,38 +85,50 @@ export default function PdfScrollViewer({ pdfUrl, title, subtitle }: Props) {
                 </div>
 
                 <div ref={pagesRef} className="mx-auto w-full">
-                    <Document
-                        file={safePdfUrl}
-                        onLoadSuccess={(doc: PdfDocumentProxy) => setNumPages(doc.numPages)}
-                        loading={
-                            <div className="flex min-h-[70vh] items-center justify-center">
-                                <Spinner label="Laster PDF..." large />
-                            </div>
-                        }
-                        error={<div className="text-sm text-black/60">Kunne ikke laste PDF.</div>}
-                    >
-                        {numPages > 0
-                            ? Array.from({ length: numPages }, (_, i) => {
-                                  const pageNumber = i + 1;
-                                  return (
-                                      <div key={pageNumber} className="mb-6 overflow-hidden">
-                                          <Page
-                                              pageNumber={pageNumber}
-                                              width={pageWidth}
-                                              devicePixelRatio={dpr}
-                                              renderTextLayer={false}
-                                              renderAnnotationLayer={false}
-                                              loading={
-                                                  <div className="flex min-h-[50vh] items-center justify-center">
-                                                      <Spinner label="Laster side..." large />
-                                                  </div>
-                                              }
-                                          />
-                                      </div>
-                                  );
-                              })
-                            : null}
-                    </Document>
+                    {docError ? (
+                        <div className="space-y-3">
+                            <div className="text-sm text-black/70">PDF-visning i appen feilet. Viser innebygd visning i stedet.</div>
+                            <iframe src={safePdfUrl} title={title} className="h-[78vh] w-full border" />
+                            <a href={safePdfUrl} target="_blank" rel="noreferrer" className="inline-block text-sm underline">
+                                Åpne PDF i ny fane
+                            </a>
+                        </div>
+                    ) : (
+                        <Document
+                            file={safePdfUrl}
+                            options={PDF_OPTIONS}
+                            onLoadSuccess={(doc: PdfDocumentProxy) => setNumPages(doc.numPages)}
+                            onLoadError={() => setDocError(true)}
+                            loading={
+                                <div className="flex min-h-[70vh] items-center justify-center">
+                                    <Spinner label="Laster PDF..." large />
+                                </div>
+                            }
+                            error={<div className="text-sm text-black/60">Kunne ikke laste PDF.</div>}
+                        >
+                            {numPages > 0
+                                ? Array.from({ length: numPages }, (_, i) => {
+                                      const pageNumber = i + 1;
+                                      return (
+                                          <div key={pageNumber} className="mb-6 overflow-hidden">
+                                              <Page
+                                                  pageNumber={pageNumber}
+                                                  width={pageWidth}
+                                                  devicePixelRatio={dpr}
+                                                  renderTextLayer={false}
+                                                  renderAnnotationLayer={false}
+                                                  loading={
+                                                      <div className="flex min-h-[50vh] items-center justify-center">
+                                                          <Spinner label="Laster side..." large />
+                                                      </div>
+                                                  }
+                                              />
+                                          </div>
+                                      );
+                                  })
+                                : null}
+                        </Document>
+                    )}
                 </div>
             </div>
 

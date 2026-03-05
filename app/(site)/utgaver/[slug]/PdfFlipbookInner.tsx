@@ -5,6 +5,7 @@ import HTMLFlipBook from "react-pageflip";
 import { Document, Page, pdfjs } from "react-pdf";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+const PDF_OPTIONS = { wasmUrl: "/wasm/" };
 
 type Props = {
     pdfUrl: string;
@@ -180,6 +181,7 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
                             ) : null}
                             <Document
                                 file={safePdfUrl}
+                                options={PDF_OPTIONS}
                                 onLoadSuccess={onDocLoadSuccess}
                                 loading={<Placeholder />}
                                 error={<div className="text-sm text-black/60">Kunne ikke laste PDF.</div>}

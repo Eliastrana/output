@@ -1,20 +1,15 @@
 import { StructureResolver } from 'sanity/structure'
-import { DocumentTextIcon, HomeIcon, UsersIcon, PackageIcon, CogIcon } from '@sanity/icons'
-
-const singletonTypes = new Set(['footer','homePage','aboutPage','redaksjonenPage','vedtekterPage','internPage'])
+import { DocumentTextIcon, UsersIcon, CogIcon, BookIcon } from '@sanity/icons'
 
 const structure: StructureResolver = (S) =>
   S.list()
     .title('Content')
     .items([
       S.listItem()
-        .title('Home')
-        .icon(HomeIcon)
-        .child(S.editor().id('homePage').schemaType('homePage').documentId('homePage')),
-      S.listItem()
-        .title('About')
-        .icon(UsersIcon)
-        .child(S.editor().id('aboutPage').schemaType('aboutPage').documentId('aboutPage')),
+        .title('Utgaver')
+        .icon(BookIcon)
+        .schemaType('utgave')
+        .child(S.documentTypeList('utgave').title('Utgaver')),
       S.listItem()
         .title('Redaksjonen')
         .icon(UsersIcon)
@@ -32,12 +27,6 @@ const structure: StructureResolver = (S) =>
         .icon(CogIcon)
         .child(S.editor().id('footer').schemaType('footer').documentId('footer')),
       S.divider(),
-      S.listItem()
-        .title('Projects')
-        .icon(PackageIcon)
-        .schemaType('project')
-        .child(S.documentTypeList('project').title('Projects')),
-      ...S.documentTypeListItems().filter((dt) => !singletonTypes.has(dt.getId() as string)),
     ])
 
 export default structure

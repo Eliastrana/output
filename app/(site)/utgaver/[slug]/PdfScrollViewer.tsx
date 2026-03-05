@@ -27,6 +27,17 @@ export default function PdfScrollViewer({ pdfUrl, title, subtitle }: Props) {
 
     const safePdfUrl = useMemo(() => pdfUrl, [pdfUrl]);
 
+    const Spinner = ({ label, large = false }: { label: string; large?: boolean }) => (
+        <div className={`flex items-center gap-3 text-black/60 ${large ? "text-base" : "text-sm"}`}>
+            <span
+                className={`animate-spin rounded-full border-black/20 border-t-black/70 ${
+                    large ? "h-10 w-10 border-4" : "h-5 w-5 border-2"
+                }`}
+            />
+            {label}
+        </div>
+    );
+
     useEffect(() => {
         const raw = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
         setDpr(clamp(raw, 1, 2));
@@ -75,7 +86,11 @@ export default function PdfScrollViewer({ pdfUrl, title, subtitle }: Props) {
                     <Document
                         file={safePdfUrl}
                         onLoadSuccess={(doc: PdfDocumentProxy) => setNumPages(doc.numPages)}
-                        loading={<div className="text-sm text-black/60">Laster PDF…</div>}
+                        loading={
+                            <div className="flex min-h-[70vh] items-center justify-center">
+                                <Spinner label="Laster PDF..." large />
+                            </div>
+                        }
                         error={<div className="text-sm text-black/60">Kunne ikke laste PDF.</div>}
                     >
                         {numPages > 0
@@ -89,7 +104,11 @@ export default function PdfScrollViewer({ pdfUrl, title, subtitle }: Props) {
                                               devicePixelRatio={dpr}
                                               renderTextLayer={false}
                                               renderAnnotationLayer={false}
-                                              loading={<div className="p-6 text-xs text-black/50">Laster side…</div>}
+                                              loading={
+                                                  <div className="flex min-h-[50vh] items-center justify-center">
+                                                      <Spinner label="Laster side..." large />
+                                                  </div>
+                                              }
                                           />
                                       </div>
                                   );

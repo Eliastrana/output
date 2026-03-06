@@ -11,6 +11,6 @@ export default defineConfig({
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   apiVersion: process.env.SANITY_API_VERSION || '2025-01-01',
   basePath: '/sanity',
-  plugins: [visionTool(), structureTool({ structure })],
+  plugins: [structureTool({ structure })],
   schema: { types: schemaTypes },
 })

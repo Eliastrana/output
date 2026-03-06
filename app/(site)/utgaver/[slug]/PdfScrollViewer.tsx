@@ -4,7 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-const PDF_OPTIONS = { wasmUrl: "/wasm/" };
+const PDF_OPTIONS = {
+    wasmUrl: "/wasm/",
+    cMapUrl: "/cmaps/",
+    cMapPacked: true,
+    standardFontDataUrl: "/standard_fonts/",
+    isOffscreenCanvasSupported: false,
+};
 
 type Props = {
     pdfUrl: string;

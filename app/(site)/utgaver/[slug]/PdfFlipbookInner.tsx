@@ -5,7 +5,13 @@ import HTMLFlipBook from "react-pageflip";
 import { Document, Page, pdfjs } from "react-pdf";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
-const PDF_OPTIONS = { wasmUrl: "/wasm/" };
+const PDF_OPTIONS = {
+    wasmUrl: "/wasm/",
+    cMapUrl: "/cmaps/",
+    cMapPacked: true,
+    standardFontDataUrl: "/standard_fonts/",
+    isOffscreenCanvasSupported: false,
+};
 
 type Props = {
     pdfUrl: string;
@@ -58,6 +64,8 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
 
     const [numPages, setNumPages] = useState<number>(0);
     const [renderedPages, setRenderedPages] = useState<number[]>([]);
+    const [renderErrors, setRenderErrors] = useState<number>(0);
+    const [docError, setDocError] = useState(false);
     const [pageState, setPageState] = useState({ current: 1, total: 1 });
 
     const [pageBase, setPageBase] = useState<{ w: number; h: number } | null>(null);
@@ -119,7 +127,9 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
     }, [pageRatio]);
 
     const onDocLoadSuccess = async (doc: PdfDocumentProxy) => {
+        setDocError(false);
         setRenderedPages([]);
+        setRenderErrors(0);
         setNumPages(doc.numPages);
         setPageState({ current: 1, total: doc.numPages });
 
@@ -147,11 +157,21 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
         });
     };
 
-    const Placeholder = () => (
-        <div className="h-full w-full grid place-items-center text-xs text-black/50">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/20 border-t-black/70" />
-        </div>
-    );
+    const Placeholder = () => <div className="h-full w-full" />;
+
+    if (docError) {
+        return (
+            <main className="min-h-screen px-6 py-8">
+                <div className="mx-auto w-full max-w-6xl space-y-3">
+                    <div className="text-sm text-black/70">PDF-visning i appen feilet. Viser innebygd visning i stedet.</div>
+                    <iframe src={safePdfUrl} title={title} className="h-[78vh] w-full border" />
+                    <a href={safePdfUrl} target="_blank" rel="noreferrer" className="inline-block text-sm underline">
+                        Åpne PDF i ny fane
+                    </a>
+                </div>
+            </main>
+        );
+    }
 
     return (
         <main className="min-h-screen px-6 py-8">
@@ -183,7 +203,8 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
                                 file={safePdfUrl}
                                 options={PDF_OPTIONS}
                                 onLoadSuccess={onDocLoadSuccess}
-                                loading={<Placeholder />}
+                                onLoadError={() => setDocError(true)}
+                                loading={<div className="h-full w-full" />}
                                 error={<div className="text-sm text-black/60">Kunne ikke laste PDF.</div>}
                             >
                                 {numPages > 0 ? (
@@ -240,6 +261,10 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
                                                             renderAnnotationLayer={false}
                                                             loading={<Placeholder />}
                                                             onRenderSuccess={() => markPageRendered(p.pageNumber)}
+                                                            onRenderError={() => {
+                                                                setRenderErrors((v) => v + 1);
+                                                                markPageRendered(p.pageNumber);
+                                                            }}
                                                             key={`${p.pageNumber}-${dims.pageW}-${dims.pageH}-${pageScale.toFixed(4)}`}
                                                         />
                                                     </div>
@@ -272,6 +297,11 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
                         <div className="mt-3 text-xs text-black/60">
                             Side {pageState.current} / {pageState.total}
                         </div>
+                        {renderErrors > 0 ? (
+                            <div className="mt-2 text-xs text-black/60">
+                                Noen sider kunne ikke rendres perfekt. Bruk "Last ned PDF" for full kvalitet.
+                            </div>
+                        ) : null}
                     </div>
                     <a
                         href={pdfUrl}

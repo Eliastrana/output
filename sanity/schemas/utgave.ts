@@ -8,6 +8,7 @@ export const utgave = defineType({
         defineField({
             name: "coverImage",
             title: "Cover image",
+            description: "Her skal det stående bilde være",
             type: "image",
             options: { hotspot: true },
             validation: (Rule) => Rule.required(),

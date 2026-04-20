@@ -24,7 +24,6 @@ export default async function Page () {
           <div className="pt-2">
             {contactEmail ? (
               <div className="space-y-2">
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/55">{contactEmailLabel}</p>
                 <Link
                   href={`mailto:${contactEmail}`}
                   className="inline-block text-2xl font-semibold underline decoration-black/25 underline-offset-4 transition-opacity hover:opacity-70"

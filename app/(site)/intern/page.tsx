@@ -1,8 +1,8 @@
-import Link from 'next/link'
 import Image from 'next/image'
 import { client } from '@/lib/sanity.client'
 import { INTERN_QUERY } from '@/lib/sanity.queries'
 import { makeImageUrl } from '@/lib/sanity.image'
+import OpenFormButton from '@/components/OpenFormButton'
 
 export default async function Page () {
   const data = await client.fetch(INTERN_QUERY)
@@ -10,8 +10,8 @@ export default async function Page () {
   const title = data?.title
   const body = data?.body
   const imageUrl = data?.image ? urlFor(data.image).width(1200).height(1500).fit('crop').url() : '/output_logo.webp'
-  const ctaTitle = data?.ctaTitle ?? 'Meld deg inn'
-  const ctaUrl = data?.ctaUrl
+  const formButtonText = data?.formButtonText ?? data?.ctaTitle ?? 'Meld deg på'
+  const formUrl = data?.formUrl ?? data?.ctaUrl
 
   return (
     <section className="container mx-auto mt-20">
@@ -22,17 +22,10 @@ export default async function Page () {
           <article className="whitespace-pre-line leading-relaxed max-w-3xl">{body}</article>
 
           <div className="pt-2">
-            {ctaUrl ? (
-              <Link
-                href={ctaUrl}
-                className="inline-block border rounded-2xl px-5 py-3 font-semibold hover:opacity-80 transition-opacity"
-                target="_blank"
-                rel="noreferrer"
-              >
-                {ctaTitle}
-              </Link>
+            {formUrl ? (
+              <OpenFormButton href={formUrl} label={formButtonText} />
             ) : (
-              <h2 className="text-2xl font-bold">{ctaTitle}</h2>
+              <h2 className="text-2xl font-bold">{formButtonText}</h2>
             )}
           </div>
         </div>

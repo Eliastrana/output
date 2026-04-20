@@ -1,8 +1,8 @@
+import Link from 'next/link'
 import Image from 'next/image'
 import { client } from '@/lib/sanity.client'
 import { INTERN_QUERY } from '@/lib/sanity.queries'
 import { makeImageUrl } from '@/lib/sanity.image'
-import OpenFormButton from '@/components/OpenFormButton'
 
 export default async function Page () {
   const data = await client.fetch(INTERN_QUERY)
@@ -10,8 +10,8 @@ export default async function Page () {
   const title = data?.title
   const body = data?.body
   const imageUrl = data?.image ? urlFor(data.image).width(1200).height(1500).fit('crop').url() : '/output_logo.webp'
-  const formButtonText = data?.formButtonText ?? data?.ctaTitle ?? 'Meld deg på'
-  const formUrl = data?.formUrl ?? data?.ctaUrl
+  const contactEmail = data?.contactEmail
+  const contactEmailLabel = data?.contactEmailLabel ?? 'Meld deg på:'
 
   return (
     <section className="container mx-auto mt-20">
@@ -22,10 +22,18 @@ export default async function Page () {
           <article className="whitespace-pre-line leading-relaxed max-w-3xl">{body}</article>
 
           <div className="pt-2">
-            {formUrl ? (
-              <OpenFormButton href={formUrl} label={formButtonText} />
+            {contactEmail ? (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-black/55">{contactEmailLabel}</p>
+                <Link
+                  href={`mailto:${contactEmail}`}
+                  className="inline-block text-2xl font-semibold underline decoration-black/25 underline-offset-4 transition-opacity hover:opacity-70"
+                >
+                  {contactEmail}
+                </Link>
+              </div>
             ) : (
-              <h2 className="text-2xl font-bold">{formButtonText}</h2>
+              <h2 className="text-2xl font-bold">{contactEmailLabel}</h2>
             )}
           </div>
         </div>

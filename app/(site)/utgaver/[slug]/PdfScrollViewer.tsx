@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
@@ -26,16 +26,13 @@ function clamp(n: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, n));
 }
 
-export default function PdfScrollViewer({ pdfUrl, title, subtitle }: Props) {
-    const pagesRef = useRef<HTMLDivElement | null>(null);
-    const [numPages, setNumPages] = useState<number>(0);
-    const [pageWidth, setPageWidth] = useState<number>(360);
-    const [dpr, setDpr] = useState<number>(1.5);
-    const [docError, setDocError] = useState(false);
+function getInitialDpr() {
+    if (typeof window === "undefined") return 1.5;
+    return clamp(window.devicePixelRatio || 1, 1, 2);
+}
 
-    const safePdfUrl = useMemo(() => pdfUrl, [pdfUrl]);
-
-    const Spinner = ({ label, large = false }: { label: string; large?: boolean }) => (
+function Spinner({ label, large = false }: { label: string; large?: boolean }) {
+    return (
         <div className={`flex items-center gap-3 text-black/60 ${large ? "text-base" : "text-sm"}`}>
             <span
                 className={`animate-spin rounded-full border-black/20 border-t-black/70 ${
@@ -45,11 +42,15 @@ export default function PdfScrollViewer({ pdfUrl, title, subtitle }: Props) {
             {label}
         </div>
     );
+}
 
-    useEffect(() => {
-        const raw = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-        setDpr(clamp(raw, 1, 2));
-    }, []);
+export default function PdfScrollViewer({ pdfUrl, title, subtitle }: Props) {
+    const pagesRef = useRef<HTMLDivElement | null>(null);
+    const [numPages, setNumPages] = useState<number>(0);
+    const [pageWidth, setPageWidth] = useState<number>(360);
+    const [dpr] = useState<number>(getInitialDpr);
+    const [docError, setDocError] = useState(false);
+    const safePdfUrl = pdfUrl;
 
     useEffect(() => {
         const el = pagesRef.current;

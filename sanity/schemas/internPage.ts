@@ -3,7 +3,7 @@ import { UsersIcon } from '@sanity/icons'
 
 const defaultBody = `Har du en forfatterspire inne i deg? En designer kanskje? Eller en ide du ønsker å få på trykk?
 
-Vi i Output er alltid åpne for nye interne. Hos oss er det mulig å bidra i akkurat den grad man selv ønsker. En utgave består av mye forskjellig. Så, om du liker å skrive, ta bilder, illustrere, designe, korrekturlese, eller å planlegge sosiale sammenkomster,  har vi alltisdsplass til deg og din lidenskap.
+Vi i Output er alltid åpne for nye interne. Hos oss er det mulig å bidra i akkurat den grad man selv ønsker. En utgave består av mye forskjellig. Så, om du liker å skrive, ta bilder, illustrere, designe, korrekturlese, eller å planlegge sosiale sammenkomster, har vi alltid plass til deg og din lidenskap.
 
 Igjennom semesteret holder vi koselige og sosiale skrivekvelder, og andre arrangementer hvor det ofte blir servert mat og drikke.
 
@@ -33,10 +33,6 @@ export default defineType({
       description: 'Optional text shown above the email address.',
       initialValue: 'Meld deg på:',
     }),
-    defineField({ name: 'formButtonText', title: 'Legacy form button text', type: 'string', hidden: true }),
-    defineField({ name: 'formUrl', title: 'Legacy form URL', type: 'url', hidden: true }),
-    defineField({ name: 'ctaTitle', title: 'Legacy CTA title', type: 'string', hidden: true }),
-    defineField({ name: 'ctaUrl', title: 'Legacy CTA URL', type: 'url', hidden: true }),
   ],
   preview: { select: { title: 'title', subtitle: 'contactEmail' } },
 })

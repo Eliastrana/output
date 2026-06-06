@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import HTMLFlipBook from "react-pageflip";
 import { Document, Page, pdfjs } from "react-pdf";
@@ -32,6 +33,17 @@ type FlipBookHandle = {
 function clamp(n: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, n));
 }
+
+function getInitialDpr() {
+    if (typeof window === "undefined") return 1.5;
+    return clamp(window.devicePixelRatio || 1, 1, 2);
+}
+
+function PagePlaceholder() {
+    return <div className="h-full w-full" />;
+}
+
+const flipBookStyle: CSSProperties = {};
 
 type FlipPage =
     | { kind: "empty"; key: string }
@@ -76,18 +88,13 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
         pageH: Math.round(520 * (297 / 210)),
     });
 
-    const [dpr, setDpr] = useState<number>(1.5);
+    const [dpr] = useState<number>(getInitialDpr);
 
     const SPREAD_PAD = 16;
 
-    const safePdfUrl = useMemo(() => pdfUrl, [pdfUrl]);
+    const safePdfUrl = pdfUrl;
     const flipPages = useMemo(() => makeFlipPages(numPages), [numPages]);
     const isViewerReady = numPages > 0 && renderedPages.length >= numPages;
-
-    useEffect(() => {
-        const raw = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-        setDpr(clamp(raw, 1, 2));
-    }, []);
 
     useEffect(() => {
         const el = viewportRef.current;
@@ -156,8 +163,6 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
             return [...current, pageNumber];
         });
     };
-
-    const Placeholder = () => <div className="h-full w-full" />;
 
     if (docError) {
         return (
@@ -229,7 +234,7 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
                                             usePortrait={false}
                                             mobileScrollSupport={true}
                                             startPage={1}
-                                            style={{}}
+                                            style={flipBookStyle}
                                             startZIndex={0}
                                             autoSize={false}
                                             maxShadowOpacity={0}
@@ -259,7 +264,7 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
                                                             devicePixelRatio={dpr}
                                                             renderTextLayer={false}
                                                             renderAnnotationLayer={false}
-                                                            loading={<Placeholder />}
+                                                            loading={<PagePlaceholder />}
                                                             onRenderSuccess={() => markPageRendered(p.pageNumber)}
                                                             onRenderError={() => {
                                                                 setRenderErrors((v) => v + 1);
@@ -299,7 +304,7 @@ export default function PdfFlipbookInner({ pdfUrl, title, subtitle }: Props) {
                         </div>
                         {renderErrors > 0 ? (
                             <div className="mt-2 text-xs text-black/60">
-                                Noen sider kunne ikke rendres perfekt. Bruk "Last ned PDF" for full kvalitet.
+                                Noen sider kunne ikke rendres perfekt. Bruk Last ned PDF for full kvalitet.
                             </div>
                         ) : null}
                     </div>

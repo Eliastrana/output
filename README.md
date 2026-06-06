@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Output
 
-## Getting Started
+Output is a Next.js + Sanity site for `Output`, the student newspaper at the Department of Informatics at UiO.
 
-First, run the development server:
+The site is written in TypeScript and uses the App Router. Content lives in Sanity, and each `utgave` can be opened in a PDF viewer with a desktop flipbook mode and a mobile scroll mode.
+
+## Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Sanity Studio
+- `pdfjs-dist`, `react-pdf`, and `react-pageflip` for PDF reading
+
+## Main routes
+
+- `/` shows the newest issue plus a grid of recent issues
+- `/utgaver` lists issues
+- `/utgaver/[slug]` opens an issue PDF
+- `/redaksjonen` shows the editorial page
+- `/intern` shows the intern recruitment page
+- `/vedtekter` shows the bylaws page
+- `/projects` lists projects
+- `/sanity` opens the embedded Sanity Studio
+
+## Getting started
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create a local env file:
+
+```bash
+cp .env.example .env
+```
+
+3. Fill in the Sanity values in `.env`.
+
+4. Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+These are the variables the app currently expects:
 
-## Learn More
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Yes | Sanity project id used by the site and Studio |
+| `NEXT_PUBLIC_SANITY_DATASET` | Yes | Sanity dataset, usually `production` |
+| `SANITY_API_VERSION` | Yes | Sanity API version, currently `2025-01-01` |
+| `SANITY_READ_TOKEN` | Optional | Read token for private datasets or protected content |
 
-To learn more about Next.js, take a look at the following resources:
+## Content model
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sanity schemas live in `sanity/schemas/` and currently include:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `utgave`
+- `project`
+- `aboutPage`
+- `internPage`
+- `redaksjonenPage`
+- `vedtekterPage`
+- `homePage`
+- `footer`
+- `employee`
 
-## Deploy on Vercel
+## Project structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+app/
+  (site)/                Public-facing pages
+  (studio)/sanity/       Embedded Sanity Studio
+components/              Shared UI components
+lib/                     Sanity client, image helpers, and GROQ queries
+public/                  Static assets and PDF viewer support files
+sanity/                  Studio config, schemas, and custom structure
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+
+- The repo includes bundled PDF viewer assets in `public/`.
+- `.gitattributes` marks those vendor files as `linguist-vendored` so GitHub language stats better reflect the TypeScript app code.
+- The root layout uses `revalidate = 10`, so published content is refreshed regularly without a full rebuild.
+
+## Scripts
+
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+```

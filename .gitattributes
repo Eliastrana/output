@@ -1,0 +1,6 @@
+public/pdf.worker.min.mjs linguist-vendored
+public/wasm/openjpeg_nowasm_fallback.js linguist-vendored
+public/cmaps/** linguist-vendored
+public/standard_fonts/** linguist-vendored
+public/wasm/*.wasm linguist-vendored
+public/wasm/LICENSE* linguist-vendored

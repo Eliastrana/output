@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     return (
         <>
         <Navbar socials={{ facebookUrl: footerData?.facebookUrl, instagramUrl: footerData?.instagramUrl }} />
-            <div className="p-4 sm:p-0">
+            <div className="p-4">
         {children}
             </div>
         <Footer data={footerData} />

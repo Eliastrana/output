@@ -93,7 +93,7 @@ export default function Navbar({ socials }: NavbarProps) {
   return (
     <>
       <header>
-      <div className="container mx-auto flex h-14 items-center justify-between gap-6 px-4 sm:px-0">
+      <div className="container mx-auto flex h-14 items-center justify-between gap-6 px-4">
         <Link href="/" className="font-semibold" onClick={() => setIsOpen(false)}>
           <Image src={"/output_logo.webp"} alt={"Logo"} width={40} height={20} />
         </Link>

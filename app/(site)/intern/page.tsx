@@ -14,7 +14,7 @@ export default async function Page () {
   const contactEmailLabel = data?.contactEmailLabel ?? 'Meld deg på:'
 
   return (
-    <section className="container mx-auto mt-20">
+    <section className="container mx-auto mt-20 min-h-[60vh]">
       <div className="grid grid-cols-1 md:grid-cols-[1fr_420px] gap-10 items-start">
         <div className="space-y-8">
           <h1 className="text-3xl font-bold">{title}</h1>

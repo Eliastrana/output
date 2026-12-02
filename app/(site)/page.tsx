@@ -7,7 +7,7 @@ export default async function Page() {
 
             <NewestProjectHero />
 
-            <UtgaverGrid limit={12} />
+            <UtgaverGrid />
 
         </section>
     )
